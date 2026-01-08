@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Education Details</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- ===== ACCESS CONTROL ===== -->
+  <script>
+    if (!localStorage.getItem("personalDetails")) {
+      alert("Please complete Personal Details first");
+      window.location.href = "personal-details.html";
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(135deg, #0B5ED7, #1E40AF);
+      margin: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, .2);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .header h2 {
+      margin: 0;
+      color: #1F2937;
+    }
+
+    .header p {
+      color: #6B7280;
+      font-size: 14px;
+    }
+
+    /* ===== EDUCATION CARD ===== */
+    .edu-card {
+      border: 1px solid #D1D9E0;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      background: #F9FAFB;
+    }
+
+    /* ===== GRID ===== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      color: #374151;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 11px;
+      border-radius: 6px;
+      border: 1px solid #D1D9E0;
+      font-size: 14px;
+    }
+
+    .stepper {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 30px;
+      overflow-x: auto;
+    }
+
+    .step {
+      position: relative;
+      padding: 12px 25px 12px 40px;
+      background: #E5E7EB;
+      color: #6B7280;
+      font-weight: 600;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .step:first-child {
+      padding-left: 25px;
+    }
+
+    .step::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: -20px;
+      width: 0;
+      height: 0;
+      border-top: 22px solid transparent;
+      border-bottom: 22px solid transparent;
+      border-left: 20px solid #E5E7EB;
+      z-index: 2;
+    }
+
+    .step::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-top: 22px solid transparent;
+      border-bottom: 22px solid transparent;
+      border-left: 20px solid white;
+      z-index: 1;
+    }
+
+    .step:first-child::before {
+      display: none;
+    }
+
+    /* ACTIVE STEP */
+    .step.active {
+      background: #0B5ED7;
+      color: white;
+    }
+
+    .step.active::after {
+      border-left-color: #0B5ED7;
+    }
+
+    /* COMPLETED STEP */
+    .step.completed {
+      background: #198754;
+      color: white;
+    }
+
+    .step.completed::after {
+      border-left-color: #198754;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .step {
+        font-size: 12px;
+        padding: 10px 20px 10px 30px;
+      }
+    }
+
+
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #0B5ED7;
+    }
+
+    .full-width {
+      grid-column: span 2;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      background: #0B5ED7;
+      color: white;
+      padding: 12px 26px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn.secondary {
+      background: #6B7280;
+    }
+
+    .btn.add {
+      background: #198754;
+    }
+
+    .btn.remove {
+      background: #DC2626;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 25px;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .full-width {
+        grid-column: span 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <div class="stepper">
+      <div class="step active">Registration</div>
+      <div class="step">Personal Details</div>
+      <div class="step">Work Experience</div>
+      <div class="step">Education</div>
+      <div class="step">Preview & Submit</div>
+    </div>
+
+
+    <div class="header">
+      <h2>Education Details</h2>
+      <p>Step 4 of Registration</p>
+    </div>
+
+    <!-- EDUCATION LIST -->
+    <div id="educationList"></div>
+
+    <button class="btn add" onclick="addEducation()">+ Add Education</button>
+
+    <div class="footer">
+      <button class="btn secondary" onclick="goBack()">Back</button>
+      <button class="btn" onclick="saveEducation()">Save & Continue</button>
+    </div>
+
+  </div>
+
+  <script>
+    let educationList = [];
+
+    /* ===== ADD EDUCATION BLOCK ===== */
+    function addEducation() {
+      const index = educationList.length;
+
+      const div = document.createElement("div");
+      div.className = "edu-card";
+      div.innerHTML = `
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Qualification *</label>
+        <input type="text" id="degree_${index}">
+      </div>
+
+      <div class="form-group">
+        <label>Institution *</label>
+        <input type="text" id="college_${index}">
+      </div>
+
+      <div class="form-group">
+        <label>Year of Passing *</label>
+        <input type="number" id="year_${index}">
+      </div>
+
+      <div class="form-group">
+        <label>Percentage / CGPA *</label>
+        <input type="text" id="score_${index}">
+      </div>
+    </div>
+
+    <br>
+    <button class="btn remove" onclick="removeEducation(this)">Remove</button>
+  `;
+
+      document.getElementById("educationList").appendChild(div);
+      educationList.push(index);
+    }
+
+    /* ===== REMOVE EDUCATION ===== */
+    function removeEducation(btn) {
+      btn.parentElement.remove();
+    }
+
+    /* ===== SAVE EDUCATION ===== */
+    function saveEducation() {
+
+      let educations = [];
+      let valid = true;
+
+      educationList.forEach(i => {
+        let degree = document.getElementById(`degree_${i}`);
+        if (!degree) return;
+
+        let college = document.getElementById(`college_${i}`).value.trim();
+        let year = document.getElementById(`year_${i}`).value.trim();
+        let score = document.getElementById(`score_${i}`).value.trim();
+
+        if (degree.value === "" || college === "" || year === "" || score === "") {
+          valid = false;
+        } else {
+          educations.push({
+            degree: degree.value,
+            college,
+            year,
+            score
+          });
+        }
+      });
+
+      if (!valid || educations.length === 0) {
+        alert("Please add and fill all education details");
+        return;
+      }
+
+      localStorage.setItem("educationDetails", JSON.stringify(educations));
+
+      // alert("Education details saved successfully");
+
+      // Next step
+      window.location.href = "Preview.html";
+    }
+
+    /* ===== BACK ===== */
+    function goBack() {
+      window.location.href = "Experiencedeatils.html";
+    }
+
+    /* ===== INIT ===== */
+    addEducation(); // Load first block by default
+
+    /*
+    0 = Registration
+    1 = Personal Details
+    2 = Work Experience
+    3 = Education
+    4 = Preview & Submit
+    */
+
+    const currentStep = 3; // CHANGE THIS PER PAGE
+
+    const steps = document.querySelectorAll(".step");
+
+    steps.forEach((step, index) => {
+      if (index < currentStep) {
+        step.classList.add("completed");
+      } else if (index === currentStep) {
+        step.classList.add("active");
+      }
+    });
+
+
+  </script>
+
+</body>
+
+</html>

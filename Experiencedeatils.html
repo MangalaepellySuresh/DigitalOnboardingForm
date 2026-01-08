@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Work Experience</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- ===== ACCESS CONTROL ===== -->
+    <script>
+        if (!localStorage.getItem("personalDetails")) {
+            alert("Please complete Personal Details first");
+            window.location.href = "personal-details.html";
+        }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #0B5ED7, #1E40AF);
+            margin: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, .2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h2 {
+            margin: 0;
+            color: #1F2937;
+        }
+
+        .header p {
+            color: #6B7280;
+            font-size: 14px;
+        }
+
+        /* ===== EXPERIENCE CARD ===== */
+        .exp-card {
+            border: 1px solid #D1D9E0;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background: #F9FAFB;
+        }
+
+        /* ===== GRID ===== */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #374151;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 11px;
+            border-radius: 6px;
+            border: 1px solid #D1D9E0;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: none;
+            height: 80px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #0B5ED7;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            background: #0B5ED7;
+            color: white;
+            padding: 12px 26px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn.secondary {
+            background: #6B7280;
+        }
+
+        .btn.add {
+            background: #198754;
+        }
+
+        .btn.remove {
+            background: #DC2626;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+
+        .stepper {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            overflow-x: auto;
+        }
+
+        .step {
+            position: relative;
+            padding: 12px 25px 12px 40px;
+            background: #E5E7EB;
+            color: #6B7280;
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .step:first-child {
+            padding-left: 25px;
+        }
+
+        .step::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: -20px;
+            width: 0;
+            height: 0;
+            border-top: 22px solid transparent;
+            border-bottom: 22px solid transparent;
+            border-left: 20px solid #E5E7EB;
+            z-index: 2;
+        }
+
+        .step::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-top: 22px solid transparent;
+            border-bottom: 22px solid transparent;
+            border-left: 20px solid white;
+            z-index: 1;
+        }
+
+        .step:first-child::before {
+            display: none;
+        }
+
+        /* ACTIVE STEP */
+        .step.active {
+            background: #0B5ED7;
+            color: white;
+        }
+
+        .step.active::after {
+            border-left-color: #0B5ED7;
+        }
+
+        /* COMPLETED STEP */
+        .step.completed {
+            background: #198754;
+            color: white;
+        }
+
+        .step.completed::after {
+            border-left-color: #198754;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .step {
+                font-size: 12px;
+                padding: 10px 20px 10px 30px;
+            }
+        }
+
+
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="stepper">
+            <div class="step active">Registration</div>
+            <div class="step">Personal Details</div>
+            <div class="step">Work Experience</div>
+            <div class="step">Education</div>
+            <div class="step">Preview & Submit</div>
+        </div>
+
+
+        <div class="header">
+            <h2>Work Experience</h2>
+            <p>Step 3 of Registration</p>
+        </div>
+
+        <!-- EXPERIENCE LIST -->
+        <div id="experienceList"></div>
+
+        <button class="btn add" onclick="addExperience()">+ Add Experience</button>
+
+        <div class="footer">
+            <button class="btn secondary" onclick="goBack()">Back</button>
+            <button class="btn" onclick="saveExperience()">Save & Continue</button>
+        </div>
+
+    </div>
+
+    <script>
+        let experienceIndexes = [];
+
+        /* ===== ADD EXPERIENCE ===== */
+        function addExperience() {
+            const index = experienceIndexes.length;
+
+            const div = document.createElement("div");
+            div.className = "exp-card";
+            div.innerHTML = `
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Company Name *</label>
+        <input type="text" id="company_${index}">
+      </div>
+
+      <div class="form-group">
+        <label>Designation *</label>
+        <input type="text" id="role_${index}">
+      </div>
+
+      <div class="form-group">
+        <label>From Date *</label>
+        <input type="month" id="from_${index}">
+      </div>
+
+      <div class="form-group">
+        <label>To Date *</label>
+        <input type="month" id="to_${index}">
+      </div>
+
+      <div class="form-group full-width">
+        <label>Responsibilities *</label>
+        <textarea id="desc_${index}"></textarea>
+      </div>
+    </div>
+
+    <br>
+    <button class="btn remove" onclick="removeExperience(this)">Remove</button>
+  `;
+
+            document.getElementById("experienceList").appendChild(div);
+            experienceIndexes.push(index);
+        }
+
+        /* ===== REMOVE EXPERIENCE ===== */
+        function removeExperience(btn) {
+            btn.parentElement.remove();
+        }
+
+        /* ===== SAVE EXPERIENCE ===== */
+        function saveExperience() {
+            let experiences = [];
+            let valid = true;
+
+            experienceIndexes.forEach(i => {
+                let company = document.getElementById(`company_${i}`);
+                if (!company) return;
+
+                let role = document.getElementById(`role_${i}`).value.trim();
+                let from = document.getElementById(`from_${i}`).value;
+                let to = document.getElementById(`to_${i}`).value;
+                let desc = document.getElementById(`desc_${i}`).value.trim();
+
+                if (company.value === "" || role === "" || from === "" || to === "" || desc === "") {
+                    valid = false;
+                } else {
+                    experiences.push({
+                        company: company.value,
+                        role,
+                        from,
+                        to,
+                        description: desc
+                    });
+                }
+            });
+
+            if (!valid || experiences.length === 0) {
+                alert("Please add and fill all experience details");
+                return;
+            }
+
+            localStorage.setItem("experienceDetails", JSON.stringify(experiences));
+
+            //   alert("Experience details saved successfully");
+
+            window.location.href = "Educationadetails.html";
+        }
+
+        /* ===== BACK ===== */
+        function goBack() {
+            window.location.href = "Personaldetails.html";
+        }
+
+        /* ===== INIT ===== */
+        addExperience(); // Load first experience by default
+    
+        /*
+        0 = Registration
+        1 = Personal Details
+        2 = Work Experience
+        3 = Education
+        4 = Preview & Submit
+        */
+
+        const currentStep = 2; // CHANGE THIS PER PAGE
+
+        const steps = document.querySelectorAll(".step");
+
+        steps.forEach((step, index) => {
+            if (index < currentStep) {
+                step.classList.add("completed");
+            } else if (index === currentStep) {
+                step.classList.add("active");
+            }
+        });
+    
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Preview & Submit</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0B5ED7, #1E40AF);
+        }
+
+        .stepper {
+            display: flex;
+            margin-bottom: 30px;
+            overflow-x: auto;
+        }
+
+        .step {
+            position: relative;
+            padding: 12px 30px 12px 40px;
+            background: #E5E7EB;
+            color: #6B7280;
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .step:first-child {
+            padding-left: 25px;
+        }
+
+        .step::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: -20px;
+            border-top: 22px solid transparent;
+            border-bottom: 22px solid transparent;
+            border-left: 20px solid #E5E7EB;
+        }
+
+        .step::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-top: 22px solid transparent;
+            border-bottom: 22px solid transparent;
+            border-left: 20px solid white;
+        }
+
+        .step:first-child::before {
+            display: none;
+        }
+
+        .step.active {
+            background: #0B5ED7;
+            color: white;
+        }
+
+        .step.active::after {
+            border-left-color: #0B5ED7;
+        }
+
+        .step.completed {
+            background: #198754;
+            color: white;
+        }
+
+        .step.completed::after {
+            border-left-color: #198754;
+        }
+
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, .2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h2 {
+            color: #1F2937;
+        }
+
+        .header p {
+            color: #6B7280;
+            font-size: 14px;
+        }
+
+        /* ===== SECTION ===== */
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section h3 {
+            background: #F3F4F6;
+            padding: 10px;
+            border-left: 4px solid #0B5ED7;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .card {
+            background: #F9FAFB;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #E5E7EB;
+            margin-bottom: 10px;
+        }
+
+        /* ===== GRID ===== */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .grid span {
+            font-weight: 600;
+            color: #374151;
+        }
+
+        /* ===== BUTTONS ===== */
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 26px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn.secondary {
+            background: #6B7280;
+            color: #fff;
+        }
+
+        .btn.success {
+            background: #198754;
+            color: #fff;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="stepper">
+            <div class="step">Registration</div>
+            <div class="step">Personal Details</div>
+            <div class="step">Work Experience</div>
+            <div class="step">Education</div>
+            <div class="step">Preview & Submit</div>
+        </div>
+
+
+        <div class="header">
+            <h2>Preview & Submit</h2>
+            <p>Please review all details before final submission</p>
+        </div>
+
+        <!-- REGISTRATION -->
+        <div class="section">
+            <h3>Registration Details</h3>
+            <div class="card" id="reg"></div>
+        </div>
+
+        <!-- PERSONAL -->
+        <div class="section">
+            <h3>Personal Details</h3>
+            <div class="card" id="personal"></div>
+        </div>
+
+        <!-- EXPERIENCE -->
+        <div class="section">
+            <h3>Work Experience</h3>
+            <div id="experience"></div>
+        </div>
+
+        <!-- EDUCATION -->
+        <div class="section">
+            <h3>Education Details</h3>
+            <div id="education"></div>
+        </div>
+
+        <div class="footer">
+            <button class="btn secondary" onclick="goBack()">Back</button>
+            <button class="btn success" onclick="finalSubmit()">Final Submit</button>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+
+            /* ===== GET DATA FROM LOCAL STORAGE ===== */
+            const user = JSON.parse(localStorage.getItem("email")) || {};
+            const personal = JSON.parse(localStorage.getItem("personalDetails")) || {};
+            const experience = JSON.parse(localStorage.getItem("experienceDetails")) || [];
+            const education = JSON.parse(localStorage.getItem("educationDetails")) || [];
+
+            /* ===== REGISTRATION DETAILS ===== */
+            document.getElementById("reg").innerHTML = `
+    <div class="grid">
+      <div><span>Email:</span> ${user.email || "-"}</div>
+      <div><span>Username:</span> ${user.name || "-"}</div>
+    </div>
+  `;
+
+            /* ===== PERSONAL DETAILS ===== */
+            document.getElementById("personal").innerHTML = `
+    <div class="grid">
+      <div><span>Name:</span> ${personal.name || "-"}</div>
+      <div><span>Mobile:</span> ${personal.mobile || "-"}</div>
+      <div><span>DOB:</span> ${personal.dob || "-"}</div>
+      <div><span>Gender:</span> ${personal.gender || "-"}</div>
+      <div><span>Address:</span> ${personal.address || "-"}</div>
+    </div>
+  `;
+
+            /* ===== EXPERIENCE DETAILS ===== */
+            let expHTML = "";
+            if (experience.length === 0) {
+                expHTML = "<p>No experience details added</p>";
+            } else {
+                experience.forEach((e, i) => {
+                    expHTML += `
+        <div class="card">
+          <b>Experience ${i + 1}</b>
+          <div class="grid">
+            <div><span>Company:</span> ${e.company}</div>
+            <div><span>Role:</span> ${e.role}</div>
+            <div><span>From:</span> ${e.from}</div>
+            <div><span>To:</span> ${e.to}</div>
+            <div><span>Responsibilities:</span> ${e.description}</div>
+          </div>
+        </div>
+      `;
+                });
+            }
+            document.getElementById("experience").innerHTML = expHTML;
+
+            /* ===== EDUCATION DETAILS ===== */
+            let eduHTML = "";
+            if (education.length === 0) {
+                eduHTML = "<p>No education details added</p>";
+            } else {
+                education.forEach((e, i) => {
+                    eduHTML += `
+        <div class="card">
+          <b>Education ${i + 1}</b>
+          <div class="grid">
+            <div><span>Qualification:</span> ${e.degree}</div>
+            <div><span>Institution:</span> ${e.college}</div>
+            <div><span>Year:</span> ${e.year}</div>
+            <div><span>Score:</span> ${e.score}</div>
+          </div>
+        </div>
+      `;
+                });
+            }
+            document.getElementById("education").innerHTML = eduHTML;
+
+        });
+
+        /* ===== NAVIGATION ===== */
+        function goBack() {
+            window.location.href = "Educationadetails.html";
+        }
+
+        /* ===== FINAL SUBMIT ===== */
+        function finalSubmit() {
+            alert("Employee profile submitted successfully!");
+            localStorage.clear();
+            window.location.href = "login.html";
+        }
+        const currentStep = 4;
+        document.querySelectorAll(".step").forEach((step, i) => {
+            if (i < currentStep) step.classList.add("completed");
+            if (i === currentStep) step.classList.add("active");
+        });
+    </script>
+
+</body>
+
+</html>
